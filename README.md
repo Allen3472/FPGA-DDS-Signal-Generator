@@ -90,6 +90,42 @@ FPGA-DDS-Signal-Generator/
 
 ---
 
+## 实现资源与时序收敛（Vivado 2018.3）
+
+基于 `top_dds_v2_utilization_placed.rpt` 与 `top_dds_v2_timing_summary_routed.rpt`（目标器件 `xc7a35tcpg236-1`，100 MHz 主时钟 `10.00 ns`，**含 12 路 8192 深度 ILA 调试核**）：
+
+| 资源项 | 已用 | 总量 | 占用率 | 说明 |
+| :--- | ---: | ---: | ---: | :--- |
+| **Slice LUTs** | `1,937` | `20,800` | `9.31%` | 含 DDS 逻辑、消抖与 ILA |
+| **Slice Registers (FF)** | `2,897` | `41,600` | `6.96%` | 同步时序寄存器 |
+| **Block RAM Tile** | `5` | `50` | `10.00%` | 4096×12-bit ROM + ILA 采样缓存 |
+| **DSPs** | `0` | `90` | `0.00%` | 纯逻辑与 BRAM 实现 |
+| **Bonded IOB** | `11` | `106` | `10.38%` | 时钟/复位/5 按键/4 LED |
+
+| 时序指标（100 MHz） | 数值 | 违例端点数 | 结论 |
+| :--- | :---: | :---: | :--- |
+| **WNS** (Worst Negative Slack) | **`+3.252 ns`** | `0` (`TNS = 0.000 ns`) | ✅ Setup 收敛 |
+| **WHS** (Worst Hold Slack) | **`+0.013 ns`** | `0` (`THS = 0.000 ns`) | ✅ Hold 收敛 |
+| **WPWS** (Worst Pulse Width Slack) | **`+3.750 ns`** | `0` (`TPWS = 0.000 ns`) | ✅ 脉宽收敛 |
+
+---
+
+## 仿真波形与片上实测展示
+
+| Vivado XSim 行为仿真（默认 10 kHz，`FTW=429497`） | Vivado XSim 动态变频（`btn_u` 后 20 kHz，`FTW=858994`） |
+| :---: | :---: |
+| ![10kHz Default Sim](docs/images/sim_10khz_default.png) | ![20kHz Step Up Sim](docs/images/sim_20khz_step_up.png) |
+
+| 片上 ILA 多探针联合抓波（`top_dds_v2`） | 片上 ILA 8192 深度连续正弦波 |
+| :---: | :---: |
+| ![ILA v2 Multi-Probe](docs/images/ila_top_dds_v2_capture.png) | ![ILA 8192 Depth Wave](docs/images/ila_8192_depth_wave.png) |
+
+**Basys3 开发板上板实测：**
+
+![Basys3 Board Demo](docs/images/basys3_board_demo.png)
+
+---
+
 ## Vivado 复现步骤
 
 1. **生成查找表（可选，已附带预生成文件）**：
