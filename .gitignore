@@ -1,0 +1,26 @@
+# Xilinx Vivado build & simulation artifacts
+*.jou
+*.log
+*.str
+*.bit
+*.bin
+*.ltx
+*.runs/
+*.cache/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.srcs/sources_1/ip/*/
+.Xil/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE & OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
